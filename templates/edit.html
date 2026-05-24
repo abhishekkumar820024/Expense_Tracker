@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Expense — Spendly</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0e0f11;--surface:#16181c;--surface2:#1e2027;--border:#2a2d36;
+    --text:#f0f0f4;--muted:#7a7e8e;--accent:#d4ff4f;--accent-dim:#b8e040;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:460px;}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:24px;transition:color 0.2s;}
+  .back:hover{color:var(--text);}
+  h1{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:28px;}
+  .form-group{margin-bottom:16px;}
+  .form-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+  input[type="text"],input[type="number"],input[type="date"],select,textarea{
+    width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+    color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px;outline:none;
+    transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(212,255,79,0.1);}
+  select option{background:var(--surface2);}
+  textarea{resize:vertical;min-height:64px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+  .btn-primary{background:var(--accent);color:#0e0f11;width:100%;}
+  .btn-primary:hover{background:var(--accent-dim);transform:translateY(-1px);}
+</style>
+</head>
+<body>
+<div class="card">
+  <a href="/" class="back">← Back to dashboard</a>
+  <h1>Edit Expense</h1>
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" name="title" value="{{ expense['title'] }}" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (₹)</label>
+      <input type="number" name="amount" step="0.01" value="{{ expense['amount'] }}" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select name="category">
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == expense['category'] %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" value="{{ expense['date'] }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note</label>
+      <textarea name="note">{{ expense['note'] or '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+</body>
+</html>

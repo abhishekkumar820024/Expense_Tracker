@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spendly — Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2027;
+    --border: #2a2d36;
+    --text: #f0f0f4;
+    --muted: #7a7e8e;
+    --accent: #d4ff4f;
+    --accent-dim: #b8e040;
+    --red: #ff5f5f;
+    --blue: #5fa8ff;
+    --green: #5fffb8;
+    --orange: #ffa85f;
+    --purple: #b45fff;
+    --teal: #5ff0ff;
+    --pink: #ff5fbb;
+    --yellow: #ffe05f;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background blobs */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(212,255,79,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 28px 0 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 20px;
+  }
+  .logo {
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .logo-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .logo-dot { color: var(--accent); font-size: 32px; line-height: 0; position: relative; top: 4px; }
+  .logo-sub { font-size: 12px; color: var(--muted); font-weight: 300; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(212,255,79,0.08), transparent 70%);
+    pointer-events: none;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; }
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-value.normal { color: var(--text); font-size: 28px; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* ADD FORM */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+  }
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-title .badge {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212,255,79,0.1);
+  }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 64px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0e0f11;
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--accent-dim); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(212,255,79,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+  .btn-danger { background: rgba(255,95,95,0.1); color: var(--red); border: 1px solid rgba(255,95,95,0.2); }
+  .btn-danger:hover { background: rgba(255,95,95,0.2); }
+  .btn-edit { background: rgba(95,168,255,0.1); color: var(--blue); border: 1px solid rgba(95,168,255,0.2); }
+  .btn-edit:hover { background: rgba(95,168,255,0.2); }
+
+  /* EXPENSE LIST */
+  .expense-list { display: flex; flex-direction: column; gap: 10px; }
+  
+  .expense-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.3s ease both;
+  }
+  .expense-item:hover { border-color: var(--border); transform: translateX(2px); }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cat-dot {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .expense-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .expense-note { font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic; }
+
+  .expense-amount { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); flex-shrink: 0; }
+
+  .expense-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* CATEGORY BARS */
+  .cat-breakdown { margin-top: 24px; }
+  .cat-row { margin-bottom: 14px; }
+  .cat-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .cat-name { display: flex; align-items: center; gap: 8px; }
+  .cat-bar-track { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); margin-bottom: 8px; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .count-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* FILTER */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn {
+    padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.2s; font-weight: 500;
+  }
+  .filter-btn.active, .filter-btn:hover { background: var(--accent); color: #0e0f11; border-color: var(--accent); }
+
+  /* CAT COLORS */
+  .cat-Food     { background: rgba(255,168,95,0.15); }
+  .cat-Transport{ background: rgba(95,168,255,0.15); }
+  .cat-Shopping { background: rgba(180,95,255,0.15); }
+  .cat-Health   { background: rgba(95,255,184,0.15); }
+  .cat-Entertainment { background: rgba(255,95,187,0.15); }
+  .cat-Bills    { background: rgba(255,95,95,0.15); }
+  .cat-Education{ background: rgba(95,240,255,0.15); }
+  .cat-Other    { background: rgba(122,126,142,0.15); }
+
+  .bar-Food      { background: var(--orange); }
+  .bar-Transport { background: var(--blue); }
+  .bar-Shopping  { background: var(--purple); }
+  .bar-Health    { background: var(--green); }
+  .bar-Entertainment { background: var(--pink); }
+  .bar-Bills     { background: var(--red); }
+  .bar-Education { background: var(--teal); }
+  .bar-Other     { background: var(--muted); }
+
+  .dot-Food      { background: var(--orange); }
+  .dot-Transport { background: var(--blue); }
+  .dot-Shopping  { background: var(--purple); }
+  .dot-Health    { background: var(--green); }
+  .dot-Entertainment { background: var(--pink); }
+  .dot-Bills     { background: var(--red); }
+  .dot-Education { background: var(--teal); }
+  .dot-Other     { background: var(--muted); }
+
+  footer { text-align: center; padding: 48px 0 24px; color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 768px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-name">Spendly</span><span class="logo-dot">·</span>
+        <span class="logo-sub">Expense Tracker</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Spent</div>
+      <div class="stat-value">₹{{ "%.0f"|format(total) }}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Transactions</div>
+      <div class="stat-value normal">{{ expenses|length }}</div>
+      <div class="stat-sub">Recorded expenses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Category</div>
+      <div class="stat-value normal" style="font-size:22px;">
+        {% if cat_data %}{{ cat_data[0]['category'] }}{% else %}—{% endif %}
+      </div>
+      <div class="stat-sub">
+        {% if cat_data %}₹{{ "%.0f"|format(cat_data[0]['total']) }} spent{% else %}No data yet{% endif %}
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This Month</div>
+      {% set this_month = namespace(val=0) %}
+      {% for m in monthly %}
+        {% if loop.first %}{% set this_month.val = m['total'] %}{% endif %}
+      {% endfor %}
+      <div class="stat-value">₹{{ "%.0f"|format(this_month.val) }}</div>
+      <div class="stat-sub">Current month</div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+
+    <!-- LEFT: ADD FORM + BREAKDOWN -->
+    <div>
+      <div class="panel">
+        <div class="panel-title"><span class="badge"></span> Add Expense</div>
+        <form method="POST" action="/add">
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" placeholder="e.g. Coffee, Uber ride…" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (₹)</label>
+            <input type="number" name="amount" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select name="category">
+              {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" value="{{ today }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Note (optional)</label>
+            <textarea name="note" placeholder="Any details…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add Expense</button>
+        </form>
+      </div>
+
+      {% if cat_data %}
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-title"><span class="badge"></span> By Category</div>
+        <div class="cat-breakdown">
+          {% set max_val = cat_data[0]['total'] %}
+          {% for row in cat_data %}
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span class="cat-name">
+                <span style="width:8px;height:8px;border-radius:50%;display:inline-block;" class="dot-{{ row['category'] }}"></span>
+                {{ row['category'] }}
+              </span>
+              <span style="color:var(--muted); font-size:13px;">₹{{ "%.0f"|format(row['total']) }}</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill bar-{{ row['category'] }}" style="width:{{ (row['total']/max_val*100)|int }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: EXPENSE LIST -->
+    <div>
+      <div class="section-header">
+        <span class="section-title">Transactions</span>
+        <span class="count-badge">{{ expenses|length }}</span>
+      </div>
+
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" onclick="filterCat(this, 'all')">All</button>
+        {% for cat in categories %}
+        <button class="filter-btn" onclick="filterCat(this, '{{ cat }}')">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      {% if expenses %}
+      <div class="expense-list" id="expenseList">
+        {% set icons = {'Food':'🍔','Transport':'🚗','Shopping':'🛍️','Health':'💊','Entertainment':'🎬','Bills':'📄','Education':'📚','Other':'📦'} %}
+        {% for e in expenses %}
+        <div class="expense-item" data-cat="{{ e['category'] }}">
+          <div class="cat-dot cat-{{ e['category'] }}">{{ icons.get(e['category'], '📦') }}</div>
+          <div class="expense-info">
+            <div class="expense-title">{{ e['title'] }}</div>
+            <div class="expense-meta">{{ e['category'] }} &nbsp;·&nbsp; {{ e['date'] }}</div>
+            {% if e['note'] %}<div class="expense-note">{{ e['note'] }}</div>{% endif %}
+          </div>
+          <div class="expense-amount">₹{{ "%.0f"|format(e['amount']) }}</div>
+          <div class="expense-actions">
+            <a href="/edit/{{ e['id'] }}" class="btn btn-sm btn-edit">Edit</a>
+            <form method="POST" action="/delete/{{ e['id'] }}" style="display:inline;" onsubmit="return confirm('Delete this expense?')">
+              <button type="submit" class="btn btn-sm btn-danger">✕</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">💸</div>
+        <div class="empty-title">No expenses yet</div>
+        <p>Add your first expense using the form.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <footer>Spendly &mdash; Built with Flask &amp; SQLite</footer>
+
+</div>
+
+<script>
+function filterCat(btn, cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.expense-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+  });
+}
+</script>
+</body>
+</html>
